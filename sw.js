@@ -1,5 +1,5 @@
-const BUILD_ID = "b8a47b8dfaf5"
-const SHELL_URLS = ["assets/index-D2CUoNdI.css","assets/index-DcxWQzqR.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","notebook.svg"]
+const BUILD_ID = "bd73b2532308"
+const SHELL_URLS = ["assets/index-Bo9QrjRt.css","assets/index-Ce3jDR2O.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","notebook.svg"]
 // BUILD_ID and SHELL_URLS are added by Vite. The shell database contains only
 // replaceable app files. The user's notebook lives in a separate database.
 const scopePath = new URL(self.registration.scope).pathname
