@@ -1,5 +1,5 @@
 {
-  "name": "다쓰기", "short_name": "다쓰기", "lang": "ko",
+  "name": "말꼬리 · talktail", "short_name": "말꼬리", "lang": "ko",
   "start_url": "./", "scope": "./", "display": "standalone",
   "background_color": "#ffffff", "theme_color": "#ffffff",
   "icons": [
