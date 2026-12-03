@@ -34,7 +34,8 @@ async function openLatest() {
   const release = html.querySelector('meta[name="talktail-build"]')?.content
   if (!/^[a-f0-9]{12}$/.test(release ?? '')) throw new Error('Release unavailable')
   const target = new URL(root)
-  target.searchParams.set('open', 'spaces')
+  if (new URL(location.href).searchParams.get('open') !== 'board')
+    target.searchParams.set('open', 'spaces')
   if ('serviceWorker' in navigator && window.isSecureContext) {
     const url = new URL('sw.js', root)
     url.searchParams.set('release', release)
