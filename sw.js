@@ -1,5 +1,5 @@
-const BUILD_ID = "fd529ebe36c6"
-const SHELL_URLS = ["assets/account-DGlJwokM.js","assets/index-C91MAZ8b.css","assets/index-CWV3tKLn.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","notebook.svg"]
+const BUILD_ID = "6efd1bbf0e26"
+const SHELL_URLS = ["assets/account-DGlJwokM.js","assets/index-BCOG_WIm.css","assets/index-D-MUz9H8.js","icon-192.png","icon-512.png","index.html","manifest.webmanifest","notebook.svg"]
 // BUILD_ID and SHELL_URLS are added by Vite. The shell database contains only
 // replaceable app files. The user's notebook lives in a separate database.
 const scopePath = new URL(self.registration.scope).pathname
@@ -22,15 +22,25 @@ function openShell() {
 function completed(transaction) {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = resolve
-    transaction.onabort = () => reject(transaction.error || new Error('Offline storage interrupted'))
+    transaction.onabort = () =>
+      reject(transaction.error || new Error('Offline storage interrupted'))
   })
 }
 async function installShell() {
   const files = await Promise.all(
     SHELL_URLS.map(async (path) => {
-      const response = await fetch(new URL(path, self.registration.scope), { cache: 'reload' })
+      const url = new URL(path, self.registration.scope)
+      if (path === 'index.html') url.searchParams.set('release', BUILD_ID)
+      const response = await fetch(url, { cache: 'reload' })
       if (!response.ok) throw new Error('Could not cache ' + path)
-      return { path, type: response.headers.get('Content-Type'), body: await response.arrayBuffer() }
+      const body = await response.arrayBuffer()
+      if (
+        path === 'index.html' &&
+        !new TextDecoder().decode(body).includes('name="talktail-build" content="' + BUILD_ID + '"')
+      ) {
+        throw new Error('App and worker releases changed during download')
+      }
+      return { path, type: response.headers.get('Content-Type'), body }
     }),
   )
   const db = await openShell()
@@ -72,13 +82,20 @@ async function asset(path, request) {
 }
 self.addEventListener('install', (event) => event.waitUntil(installShell()))
 self.addEventListener('activate', (event) => event.waitUntil(activateShell()))
+self.addEventListener('message', (event) => {
+  if (event.data === 'talktail:get-build') {
+    event.source?.postMessage({ type: 'talktail:build', version: BUILD_ID })
+  }
+})
 self.addEventListener('fetch', (event) => {
   const request = event.request,
     url = new URL(request.url)
   if (
     request.method !== 'GET' ||
     url.origin !== self.location.origin ||
-    !url.pathname.startsWith(scopePath)
+    !url.pathname.startsWith(scopePath) ||
+    url.pathname === scopePath + 'update' ||
+    url.pathname.startsWith(scopePath + 'update/')
   )
     return
   const path = request.mode === 'navigate' ? 'index.html' : url.pathname.slice(scopePath.length)
